@@ -1,0 +1,11 @@
+{
+  "appId": "com.felipe.trabalhosmediunicos",
+  "appName": "Trabalhos Mediúnicos",
+  "webDir": "www",
+  "server": {
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
