@@ -117,6 +117,9 @@ document.getElementById("gerar").onclick=()=>{
  if(v("queixa"))impressao.push("relata: "+v("queixa"));
  if(v("lesao")==="Sim"&&v("lesaoDetalhe"))impressao.push("lesão: "+v("lesaoDetalhe"));
  const resultado=impressao.length?("Quadro "+classe.toLowerCase()+" — "+impressao.join("; ")+"."):"Sem sintomas registrados.";
+ const HIP={"Falta de ar":"problema respiratório ou cardíaco a investigar","Dor":"dor a investigar a causa e o local","Febre":"infecção ou inflamação a investigar","Tosse":"problema respiratório a investigar","Desmaio":"queda de pressão, glicemia baixa ou problema cardíaco a investigar","Convulsão":"crise convulsiva a investigar com urgência","Náusea":"problema digestivo, pressão ou glicemia a investigar","Vômito":"problema digestivo ou desidratação a investigar","Tontura":"pressão baixa, glicemia ou labirintite a investigar","Sangramento":"sangramento ativo — controlar e encaminhar","Cefaleia (dor de cabeça)":"dor de cabeça a investigar, atenção a sinais de alerta","Fraqueza":"fraqueza a investigar, atenção a AVC e glicemia"};
+ const hipoteses=[...new Set(sintomas.map(x=>HIP[x]).filter(Boolean))];
+ const alertas=sintomas.filter(x=>["Falta de ar","Desmaio","Convulsão","Sangramento"].includes(x));
  const dataFmt=v("data")?v("data").split("-").reverse().join("/"):"";
  const linhas=[
   ["Paciente",v("nome")||"Não informado"],["Idade",v("idade")],["Data / hora",dataFmt+" "+v("hora")],
@@ -130,7 +133,11 @@ document.getElementById("gerar").onclick=()=>{
  document.getElementById("relatorio").innerHTML=
   "<h2>RELATÓRIO DE ATENDIMENTO</h2><p style='text-align:center;margin-top:-6px'>SOS Emergências Life</p>"+
   linhas.map(l=>"<div class='linha'><b>"+esc(l[0])+":</b> "+esc(l[1])+"</div>").join("")+
-  "<div class='linha' style='background:#eaf4ec;border:1px solid #128c4a;border-radius:8px;padding:12px'><b>RESULTADO / IMPRESSÃO DO ATENDIMENTO:</b><br>"+esc(resultado)+"</div>"+
+  "<div class='linha' style='background:#eaf4ec;border:1px solid #128c4a;border-radius:8px;padding:12px'><b>RESULTADO / IMPRESSÃO DO ATENDIMENTO:</b><br>"+esc(resultado)+
+  (hipoteses.length?"<br><br><b>O que pode ser (hipóteses para o médico investigar, não é diagnóstico fechado):</b><br>• "+hipoteses.map(esc).join("<br>• "):"")+
+  (alertas.length?"<br><br><b style='color:#b00020'>SINAL DE ALERTA:</b> "+esc(alertas.join(", "))+" — manter monitoramento e encaminhar para avaliação médica / ambulância (192) se piorar.":"")+
+  "<br><br><b>Cuidados gerais:</b> manter paciente em repouso e monitorado, reavaliar sinais vitais, não oferecer comida/bebida se houver falta de ar, desmaio ou vômito, e encaminhar conforme o destino registrado."+
+  "<br><br><b>Medicamento:</b> esta folha não indica remédio nem dose. Medicamento para tratar/curar só com prescrição de médico, depois da avaliação. Se o paciente já usa remédio prescrito, registrar o nome no campo de doenças/remédios."+"</div>"+
   (fotoURL?"<div class='linha'><b>Foto do atendimento:</b><br><img src='"+fotoURL+"'></div>":"")+
   "<p class='aviso'>Impressão inicial do primeiro atendimento, baseada no relato e nos sinais registrados. Não substitui avaliação médica.</p>"+
   "<div class='linha' style='margin-top:26px'>Assinatura do socorrista: ___________________________________</div>";
