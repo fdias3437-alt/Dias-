@@ -206,7 +206,48 @@ document.getElementById("gerar").onclick=()=>{
  document.getElementById("imprimir").style.display="block";
  r.scrollIntoView({behavior:"smooth"});
 };
-document.getElementById("imprimir").onclick=()=>window.print();
+
+function pdfEscape(t){return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function baixarPDF(){
+ const el=document.getElementById("relatorio");
+ let texto=el.innerText.replace(/\n{3,}/g,"\n\n");
+ const linhas=[];
+ texto.split("\n").forEach(par=>{
+   let t=par.trim(); if(!t){linhas.push("");return;}
+   while(t.length>92){let corte=t.lastIndexOf(" ",92); if(corte<40)corte=92; linhas.push(t.slice(0,corte)); t=t.slice(corte).trim();}
+   linhas.push(t);
+ });
+ const porPagina=46, paginas=[];
+ for(let i=0;i<linhas.length;i+=porPagina)paginas.push(linhas.slice(i,i+porPagina));
+ let objs=[]; // 1 catalog,2 pages,3 font, then page/content pairs
+ const pageIds=paginas.map((_,i)=>4+i*2);
+ objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+ objs[2]="<< /Type /Pages /Kids ["+pageIds.map(id=>id+" 0 R").join(" ")+"] /Count "+paginas.length+" >>";
+ objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+ paginas.forEach((pg,i)=>{
+   const pid=pageIds[i], cid=pid+1;
+   let stream="BT /F1 11 Tf 50 800 Td 15 TL\n";
+   pg.forEach(l=>{stream+="("+pdfEscape(l)+") Tj T*\n";});
+   stream+="ET";
+   objs[pid]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents "+cid+" 0 R >>";
+   objs[cid]="<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream";
+ });
+ let pdf="%PDF-1.4\n"; const offsets=[];
+ for(let i=1;i<objs.length;i++){offsets[i]=pdf.length; pdf+=i+" 0 obj\n"+objs[i]+"\nendobj\n";}
+ const xref=pdf.length;
+ pdf+="xref\n0 "+objs.length+"\n0000000000 65535 f \n";
+ for(let i=1;i<objs.length;i++)pdf+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+ pdf+="trailer\n<< /Size "+objs.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ const blob=new Blob([pdf],{type:"application/pdf"});
+ const a=document.createElement("a");
+ const nome=(v("nome")||"paciente").replace(/[^\wÀ-ÿ -]/g,"").trim().replace(/\s+/g,"-");
+ a.href=URL.createObjectURL(blob);
+ a.download="atendimento-"+nome+".pdf";
+ document.body.appendChild(a); a.click(); a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+document.getElementById("imprimir").onclick=baixarPDF;
+
 document.getElementById("limpar").onclick=()=>location.reload();
 </script>
 </body>
