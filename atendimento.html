@@ -159,6 +159,26 @@ document.getElementById("gerar").onclick=()=>{
  const hipoteses=[...new Set(sintomas.map(x=>HIP[x]).filter(Boolean))];
  const cuidados=[...new Set(sintomas.map(x=>CUIDADO[x]).filter(Boolean))];
  const alertas=sintomas.filter(x=>["Falta de ar","Desmaio","Convulsão","Sangramento"].includes(x));
+ const OBS={
+ "Tontura":"Você está com tontura: sente-se ou deite-se em um lugar arejado e com sombra, não levante de repente, não dirija, beba água aos poucos se estiver consciente e aguarde a equipe reavaliar você.",
+ "Falta de ar":"Você está com falta de ar: fique sentado, em lugar arejado, afrouxe a roupa, tente respirar devagar e não faça esforço. Avise a equipe imediatamente se piorar.",
+ "Cefaleia (dor de cabeça)":"Você está com dor de cabeça: descanse em local calmo, com sombra e pouca luz, beba água aos poucos se estiver consciente e evite esforço e barulho.",
+ "Febre":"Você está com febre: fique em local fresco e ventilado, use roupa leve, beba água aos poucos se estiver consciente e avise se tiver calafrio forte.",
+ "Náusea":"Você está com enjoo: sente-se em lugar arejado, respire devagar, evite cheiros fortes e beba água em pequenos goles se conseguir.",
+ "Vômito":"Você vomitou: fique de lado ou sentado inclinado para frente, em lugar arejado, enxágue a boca e beba água em pequenos goles quando o enjoo passar.",
+ "Dor":"Você está com dor: descanse a região dolorida, evite esforço e avise a equipe se a dor aumentar ou mudar de lugar.",
+ "Desmaio":"Você desmaiou: permaneça deitado ou sentado em lugar arejado e com sombra, levante só devagar e com ajuda, e não dirija.",
+ "Convulsão":"Você teve convulsão: descanse deitado de lado em local seguro, não dirija e aguarde avaliação médica.",
+ "Sangramento":"Você está sangrando: mantenha pressão com pano limpo no local, fique sentado ou deitado e não retire o pano para olhar.",
+ "Fraqueza":"Você está com fraqueza: sente-se ou deite-se em lugar arejado e com sombra, não levante sozinho e avise se piorar.",
+ "Tosse":"Você está com tosse: fique em lugar arejado, beba água aos poucos se estiver consciente e cubra a boca ao tossir.",
+ "Dor muscular":"Você está com dor muscular: descanse o músculo, evite esforço e, se a equipe orientar, aplique gelo com pano entre o gelo e a pele.",
+ "Picada de inseto":"Você foi picado: não coce o local, mantenha a região limpa e avise imediatamente se inchar a boca/língua ou faltar ar.",
+ "Ansiedade":"Você está ansioso: sente-se em lugar calmo e arejado, respire devagar e permaneça com a equipe até se sentir melhor.",
+ "Visão turva":"Você está com a visão turva: sente-se, não dirija, não levante sozinho e aguarde a reavaliação da equipe.",
+ "Sudorese":"Você está suando muito: fique em lugar fresco, com sombra e ventilação, afrouxe a roupa e beba água aos poucos se estiver consciente."
+ };
+ const observacoes=[...new Set(sintomas.map(x=>OBS[x]).filter(Boolean))];
  const alergia=v("alergia");
  const dataFmt=v("data")?v("data").split("-").reverse().join("/"):"";
  const linhas=[
@@ -177,6 +197,7 @@ document.getElementById("gerar").onclick=()=>{
   (hipoteses.length?"<br><br><b>O QUE PODE SER — hipóteses detalhadas para o médico investigar (não é diagnóstico fechado):</b><br>• "+hipoteses.map(esc).join("<br>• "):"")+
   (alertas.length?"<br><br><b style='color:#b00020'>SINAL DE ALERTA:</b> "+esc(alertas.join(", "))+" — manter monitoramento e encaminhar para avaliação médica / ambulância (192) se piorar.":"")+
   (cuidados.length?"<br><br><b>CUIDADOS GERAIS NO PRIMEIRO ATENDIMENTO:</b><br>• "+cuidados.map(esc).join("<br>• "):"")+
+  "<br><br><b>OBSERVAÇÃO PARA O PACIENTE — o que você deve fazer agora:</b>"+(observacoes.length?"<br>• "+observacoes.map(esc).join("<br>• "):"<br>Permaneça em repouso, em lugar arejado e com sombra, e aguarde a reavaliação da equipe.")+
   "<br><br><b>MEDICAMENTO — informação geral, não é receita:</b> esta folha não receita remédio nem dose para o paciente. Remédio para dor, febre ou outra queixa só deve ser dado com prescrição ou autorização de médico, conferindo antes a alergia registrada"+(alergia?" (<b style='color:#b00020'>alergia relatada: "+esc(alergia)+"</b> — nunca administrar medicamento que contenha essa substância, nem composto que a contenha; a troca por outro remédio é decisão do médico/farmacêutico)":" (nenhuma alergia registrada — perguntar sempre antes de qualquer medicamento)")+". Exemplo geral: quem tem alergia a um analgésico não deve recebê-lo em nenhuma apresentação, e a alternativa segura depende da causa da dor, idade, gravidez, pressão, rins, fígado e outros remédios em uso — por isso a escolha é médica."+"</div>"+
   (fotoURL?"<div class='linha'><b>Foto do atendimento:</b><br><img src='"+fotoURL+"'></div>":"")+
   "<p class='aviso'>Impressão inicial do primeiro atendimento, baseada no relato e nos sinais registrados. Não substitui avaliação médica.</p>"+
