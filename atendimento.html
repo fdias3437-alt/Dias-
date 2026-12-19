@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folha de Atendimento — SOS Emergências Life</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#eef3f8;color:#12263a}
+header{background:#0b3d66;color:#fff;padding:18px;text-align:center}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0}
+main{max-width:900px;margin:16px auto;padding:0 12px 40px}
+section{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+h2{margin:0 0 12px;font-size:18px;color:#0b3d66;border-bottom:2px solid #d7e6f5;padding-bottom:6px}
+label{display:block;font-weight:bold;margin:10px 0 4px;font-size:14px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b9c9da;border-radius:8px;font-size:16px;background:#fff}
+textarea{min-height:80px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1px solid #0b3d66;color:#0b3d66;background:#fff;border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer}
+.chip.on{background:#0b3d66;color:#fff}
+button.big{width:100%;padding:16px;border:0;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer;margin-top:10px}
+#gerar{background:#128c4a;color:#fff}
+#imprimir{background:#0b3d66;color:#fff}
+#limpar{background:#e8eef5;color:#12263a}
+#relatorio{display:none;background:#fff;border:2px solid #0b3d66;border-radius:12px;padding:18px}
+#relatorio h2{text-align:center}
+#relatorio .linha{margin:8px 0;font-size:16px;line-height:1.45}
+#relatorio img{max-width:100%;border-radius:8px;margin-top:10px}
+.aviso{font-size:13px;color:#555;margin-top:12px}
+@media print{header,section.form,button{display:none!important}body{background:#fff}main{margin:0}#relatorio{display:block!important;border:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>FOLHA DE ATENDIMENTO</h1>
+<p>SOS Emergências Life — Primeiro Atendimento</p>
+</header>
+<main>
+<section class="form">
+<h2>1. Paciente</h2>
+<div class="grid">
+<div><label>Nome do paciente</label><input id="nome" placeholder="Nome completo"></div>
+<div><label>Idade</label><input id="idade" placeholder="Ex.: 35 anos"></div>
+<div><label>Data</label><input id="data" type="date"></div>
+<div><label>Hora</label><input id="hora" type="time"></div>
+<div><label>Local do atendimento</label><input id="local" placeholder="Ex.: evento, escola, rua"></div>
+<div><label>Equipe / socorrista</label><input id="equipe" placeholder="Nome da equipe"></div>
+</div>
+</section>
+
+<section class="form">
+<h2>2. O que o paciente fala que está sentindo</h2>
+<label>Relato do paciente (com as palavras dele)</label>
+<textarea id="queixa" placeholder="Ex.: paciente relata dor no peito e falta de ar há 20 minutos..."></textarea>
+<label>Sintomas observados / relatados (toque para marcar)</label>
+<div class="chips" id="sintomas"></div>
+<div class="grid">
+<div><label>Tipo de ocorrência</label>
+<select id="tipo"><option>Clínico</option><option>Trauma</option><option>Acidente de trânsito</option><option>Queda</option><option>Queimadura</option><option>Outro</option></select></div>
+<div><label>Lesão?</label>
+<select id="lesao"><option>Não</option><option>Sim</option></select></div>
+<div><label>Tipo de lesão / parte do corpo</label><input id="lesaoDetalhe" placeholder="Ex.: escoriação no braço direito"></div>
+<div><label>Gestante?</label>
+<select id="gestante"><option>Não</option><option>Sim</option><option>Não se aplica</option></select></div>
+</div>
+</section>
+
+<section class="form">
+<h2>3. Sinais vitais</h2>
+<div class="grid">
+<div><label>Pressão arterial (PA)</label><input id="pa" placeholder="Ex.: 120x80 mmHg"></div>
+<div><label>SpO2 (%)</label><input id="spo2" placeholder="Ex.: 98%"></div>
+<div><label>Batimentos (bpm)</label><input id="bpm" placeholder="Ex.: 80 bpm"></div>
+<div><label>Glicemia / dextro</label><input id="dextro" placeholder="Ex.: 100 mg/dL"></div>
+<div><label>Temperatura</label><input id="temp" placeholder="Ex.: 36,5 °C"></div>
+<div><label>Doenças que já tem / remédios que toma</label><input id="doencas" placeholder="Ex.: diabetes, usa metformina"></div>
+</div>
+</section>
+
+<section class="form">
+<h2>4. Atendimento realizado</h2>
+<label>Condutas feitas (toque para marcar)</label>
+<div class="chips" id="condutas"></div>
+<label>Observações do atendimento</label>
+<textarea id="obs" placeholder="O que foi feito, evolução do paciente..."></textarea>
+<div class="grid">
+<div><label>Destino / encaminhamento</label>
+<select id="destino"><option>Liberado no local</option><option>Encaminhado para ambulância</option><option>Encaminhado ao hospital / UPA</option><option>Recusou atendimento</option><option>Outro</option></select></div>
+<div><label>Foto do atendimento (opcional)</label><input id="foto" type="file" accept="image/*"></div>
+</div>
+<button class="big" id="gerar">GERAR RELATÓRIO DO ATENDIMENTO</button>
+<button class="big" id="limpar">Limpar folha</button>
+</section>
+
+<div id="relatorio"></div>
+<button class="big" id="imprimir" style="display:none">Imprimir / salvar em PDF</button>
+</main>
+<script>
+const SINTOMAS=["Dor","Falta de ar","Tontura","Desmaio","Náusea","Vômito","Febre","Tosse","Cefaleia (dor de cabeça)","Fraqueza","Visão turva","Sudorese","Ansiedade","Convulsão","Dor muscular","Picada de inseto","Sangramento"];
+const CONDUTAS=["Aferiu pressão","Oximetria","Batimentos","Glicemia","Temperatura","Curativo","Imobilização","Apoio psicológico","Triagem","Encaminhado para ambulância"];
+function chips(id,lista){const el=document.getElementById(id);lista.forEach(s=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=s;b.onclick=()=>b.classList.toggle("on");el.appendChild(b);});}
+chips("sintomas",SINTOMAS);chips("condutas",CONDUTAS);
+const hoje=new Date();document.getElementById("data").value=hoje.toISOString().slice(0,10);
+document.getElementById("hora").value=hoje.toTimeString().slice(0,5);
+let fotoURL="";
+document.getElementById("foto").addEventListener("change",e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=()=>fotoURL=r.result;r.readAsDataURL(f);}});
+function v(id){return document.getElementById(id).value.trim();}
+function marcados(id){return [...document.querySelectorAll("#"+id+" .chip.on")].map(b=>b.textContent);}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+document.getElementById("gerar").onclick=()=>{
+ const sintomas=marcados("sintomas"),condutas=marcados("condutas");
+ const tipo=v("tipo");
+ const classe=(tipo==="Clínico")?"CLÍNICO":"TRAUMA";
+ let impressao=[];
+ if(sintomas.length)impressao.push("paciente apresenta "+sintomas.join(", ").toLowerCase());
+ if(v("queixa"))impressao.push("relata: "+v("queixa"));
+ if(v("lesao")==="Sim"&&v("lesaoDetalhe"))impressao.push("lesão: "+v("lesaoDetalhe"));
+ const resultado=impressao.length?("Quadro "+classe.toLowerCase()+" — "+impressao.join("; ")+"."):"Sem sintomas registrados.";
+ const dataFmt=v("data")?v("data").split("-").reverse().join("/"):"";
+ const linhas=[
+  ["Paciente",v("nome")||"Não informado"],["Idade",v("idade")],["Data / hora",dataFmt+" "+v("hora")],
+  ["Local",v("local")],["Equipe",v("equipe")],["Tipo de ocorrência",tipo+" ("+classe+")"],
+  ["Relato do paciente",v("queixa")],["Sintomas",sintomas.join(", ")],
+  ["Lesão",v("lesao")+(v("lesaoDetalhe")?" — "+v("lesaoDetalhe"):"")],["Gestante",v("gestante")],
+  ["Sinais vitais",["PA "+v("pa"),"SpO2 "+v("spo2"),"FC "+v("bpm"),"Glicemia "+v("dextro"),"Temp. "+v("temp")].filter(x=>x.trim().split(" ").length>1).join(" • ")],
+  ["Doenças / remédios",v("doencas")],["Condutas realizadas",condutas.join(", ")],
+  ["Observações",v("obs")],["Destino",v("destino")]
+ ].filter(l=>l[1]&&l[1].trim());
+ document.getElementById("relatorio").innerHTML=
+  "<h2>RELATÓRIO DE ATENDIMENTO</h2><p style='text-align:center;margin-top:-6px'>SOS Emergências Life</p>"+
+  linhas.map(l=>"<div class='linha'><b>"+esc(l[0])+":</b> "+esc(l[1])+"</div>").join("")+
+  "<div class='linha' style='background:#eaf4ec;border:1px solid #128c4a;border-radius:8px;padding:12px'><b>RESULTADO / IMPRESSÃO DO ATENDIMENTO:</b><br>"+esc(resultado)+"</div>"+
+  (fotoURL?"<div class='linha'><b>Foto do atendimento:</b><br><img src='"+fotoURL+"'></div>":"")+
+  "<p class='aviso'>Impressão inicial do primeiro atendimento, baseada no relato e nos sinais registrados. Não substitui avaliação médica.</p>"+
+  "<div class='linha' style='margin-top:26px'>Assinatura do socorrista: ___________________________________</div>";
+ const r=document.getElementById("relatorio");r.style.display="block";
+ document.getElementById("imprimir").style.display="block";
+ r.scrollIntoView({behavior:"smooth"});
+};
+document.getElementById("imprimir").onclick=()=>window.print();
+document.getElementById("limpar").onclick=()=>location.reload();
+</script>
+</body>
+</html>
