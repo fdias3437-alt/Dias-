@@ -75,6 +75,7 @@ button.big{width:100%;padding:16px;border:0;border-radius:12px;font-size:18px;fo
 <div><label>Glicemia / dextro</label><input id="dextro" placeholder="Ex.: 100 mg/dL"></div>
 <div><label>Temperatura</label><input id="temp" placeholder="Ex.: 36,5 °C"></div>
 <div><label>Doenças que já tem / remédios que toma</label><input id="doencas" placeholder="Ex.: diabetes, usa metformina"></div>
+<div><label style="color:#b00020">ALERGIA A MEDICAMENTO?</label><input id="alergia" placeholder="Ex.: alergia a dipirona — ou escreva: nenhuma conhecida"></div>
 </div>
 </section>
 
@@ -117,9 +118,48 @@ document.getElementById("gerar").onclick=()=>{
  if(v("queixa"))impressao.push("relata: "+v("queixa"));
  if(v("lesao")==="Sim"&&v("lesaoDetalhe"))impressao.push("lesão: "+v("lesaoDetalhe"));
  const resultado=impressao.length?("Quadro "+classe.toLowerCase()+" — "+impressao.join("; ")+"."):"Sem sintomas registrados.";
- const HIP={"Falta de ar":"problema respiratório ou cardíaco a investigar","Dor":"dor a investigar a causa e o local","Febre":"infecção ou inflamação a investigar","Tosse":"problema respiratório a investigar","Desmaio":"queda de pressão, glicemia baixa ou problema cardíaco a investigar","Convulsão":"crise convulsiva a investigar com urgência","Náusea":"problema digestivo, pressão ou glicemia a investigar","Vômito":"problema digestivo ou desidratação a investigar","Tontura":"pressão baixa, glicemia ou labirintite a investigar","Sangramento":"sangramento ativo — controlar e encaminhar","Cefaleia (dor de cabeça)":"dor de cabeça a investigar, atenção a sinais de alerta","Fraqueza":"fraqueza a investigar, atenção a AVC e glicemia"};
+ const HIP={
+ "Falta de ar":"Falta de ar: pode ser crise de asma/bronquite, pneumonia ou outra infecção respiratória, problema no coração (insuficiência cardíaca, infarto), crise de ansiedade/pânico, reação alérgica grave (anafilaxia) ou corpo estranho na via aérea. Observar: chiado, lábios roxos, dor no peito, inchaço de lábios/língua e SpO2.",
+ "Dor":"Dor: a causa depende do local — dor no peito pode ser coração, pulmão ou muscular; dor na barriga pode ser digestiva, urinária ou cirúrgica; dor muscular pode ser esforço, contusão ou lesão. Registrar local, intensidade de 0 a 10, quando começou e se piora com movimento ou respiração.",
+ "Febre":"Febre: geralmente infecção (gripe, garganta, urina, pulmão) ou inflamação. Observar calafrio, tosse, dor ao urinar, manchas na pele e temperatura medida.",
+ "Tosse":"Tosse: pode ser gripe/resfriado, bronquite, asma, pneumonia ou alergia. Observar se tem catarro, sangue, chiado e falta de ar junto.",
+ "Desmaio":"Desmaio: pode ser queda de pressão, glicemia baixa, desidratação, calor, problema no coração ou convulsão. Observar quanto tempo ficou desacordado, pulso, glicemia e se bateu a cabeça na queda.",
+ "Convulsão":"Convulsão: pode ser epilepsia, febre alta, glicemia baixa, pancada na cabeça ou uso/retirada de álcool e outras substâncias. Observar duração, movimentos, mordida na língua e sonolência depois da crise.",
+ "Náusea":"Náusea: pode ser problema digestivo, pressão alterada, glicemia, labirintite, enxaqueca ou efeito de remédio. Observar vômito, tontura e última refeição.",
+ "Vômito":"Vômito: pode ser infecção digestiva, intoxicação alimentar, enxaqueca, labirintite ou desidratação. Observar sangue no vômito, diarreia, febre e sinais de desidratação (boca seca, pouca urina).",
+ "Tontura":"Tontura: pode ser pressão baixa, glicemia baixa, labirintite, desidratação ou problema neurológico. Observar fala enrolada, fraqueza de um lado do corpo e visão alterada — sinais de AVC.",
+ "Sangramento":"Sangramento: pode ser corte, ferimento, sangramento pelo nariz, vômito com sangue ou fezes com sangue. Observar quantidade, se para com compressão e sinais de choque (palidez, suor frio, pulso rápido).",
+ "Cefaleia (dor de cabeça)":"Dor de cabeça: pode ser tensão, enxaqueca, sinusite, pressão alta, febre/infecção ou, raramente, sangramento dentro da cabeça. Alerta se for a pior dor da vida, súbita, com vômito, febre com rigidez no pescoço, fraqueza ou fala enrolada.",
+ "Fraqueza":"Fraqueza: pode ser glicemia baixa, pressão baixa, desidratação, anemia ou AVC (principalmente se for de um lado só do corpo). Testar sorriso, levantar os dois braços e repetir uma frase.",
+ "Visão turva":"Visão turva: pode ser pressão alta, glicemia alterada, enxaqueca ou problema no olho/cérebro. Observar se é de um olho só e se veio com dor de cabeça ou fraqueza.",
+ "Sudorese":"Suor excessivo: pode ser calor, febre, glicemia baixa, ansiedade ou problema no coração (principalmente com dor no peito e falta de ar).",
+ "Ansiedade":"Ansiedade/crise de pânico: pode dar falta de ar, aperto no peito, formigamento e medo intenso — mas primeiro descartar causa física (coração, pulmão, glicemia).",
+ "Dor muscular":"Dor muscular: pode ser esforço físico, contusão, distensão ou postura. Observar inchaço, hematoma e limitação de movimento.",
+ "Picada de inseto":"Picada de inseto: pode ser reação local (vermelhidão, coceira) ou reação alérgica grave. Alerta se houver inchaço de lábios/língua, falta de ar ou tontura."
+ };
+ const CUIDADO={
+ "Falta de ar":"Falta de ar: sentar o paciente (não deitar), afrouxar roupas, manter calma, monitorar SpO2 e respiração, não dar comida/bebida, chamar ambulância/192 se piorar, lábios roxos ou SpO2 baixa.",
+ "Dor":"Dor: repouso da região dolorida, gelo local se for contusão recente (com pano entre gelo e pele, por períodos curtos), não massagear lesão grave, reavaliar intensidade.",
+ "Febre":"Febre: hidratar se estiver consciente e sem vômito, roupas leves, ambiente ventilado, medir temperatura de novo após um tempo, procurar avaliação se passar de 39°C, calafrio forte ou manchas na pele.",
+ "Tosse":"Tosse: manter paciente sentado, hidratar se consciente, observar catarro/sangue e falta de ar; máscara se houver suspeita de infecção respiratória.",
+ "Desmaio":"Desmaio: deitar de costas e elevar as pernas se não houver trauma, afrouxar roupas, verificar respiração e pulso, medir glicemia e pressão, não dar nada pela boca até acordar bem; se não acordar, chamar 192 e iniciar RCP se não respirar.",
+ "Convulsão":"Convulsão: proteger a cabeça, afastar objetos, não segurar a pessoa nem colocar nada na boca, cronometrar a crise, virar de lado quando parar, chamar 192 se durar mais de 5 minutos ou repetir.",
+ "Náusea":"Náusea: sentar ou deitar de lado, pequenas quantidades de água se consciente e sem vômito repetido, ambiente ventilado.",
+ "Vômito":"Vômito: virar de lado para não aspirar, hidratar aos poucos se consciente, observar sangue e sinais de desidratação, não forçar comida.",
+ "Tontura":"Tontura: sentar ou deitar para não cair, medir pressão e glicemia, levantar devagar, hidratar se consciente.",
+ "Sangramento":"Sangramento: compressão direta com gaze/pano limpo por pelo menos 10 minutos sem tirar para olhar, elevar o membro se possível, não retirar objeto encravado, chamar ambulância se não parar ou for grande quantidade.",
+ "Cefaleia (dor de cabeça)":"Dor de cabeça: repouso em local calmo e com pouca luz, medir pressão e temperatura, hidratar se consciente; encaminhar com urgência se dor súbita e muito forte, vômito, febre com pescoço rígido, fraqueza ou fala enrolada.",
+ "Fraqueza":"Fraqueza: sentar/deitar com segurança, medir glicemia e pressão, teste do AVC (sorriso, braços, fala); se um lado estiver fraco ou fala enrolada, chamar 192 imediatamente e anotar a hora que começou.",
+ "Visão turva":"Visão turva: sentar, medir pressão e glicemia, não dirigir, encaminhar para avaliação, urgência se vier com fraqueza, fala enrolada ou dor de cabeça forte.",
+ "Sudorese":"Suor excessivo: local fresco, afrouxar roupas, hidratar se consciente, medir glicemia e pressão; alerta se junto com dor no peito ou falta de ar.",
+ "Ansiedade":"Ansiedade: ambiente calmo, respirar devagar junto com o paciente, afastar curiosos, monitorar sinais vitais e descartar causa física antes de concluir que é só ansiedade.",
+ "Dor muscular":"Dor muscular: repouso, gelo local nas primeiras horas se contusão, elevar o membro, evitar esforço e massagem forte.",
+ "Picada de inseto":"Picada: lavar com água e sabão, gelo local, observar inchaço e respiração por pelo menos 30 minutos; se inchar lábios/língua ou faltar ar, chamar 192 imediatamente."
+ };
  const hipoteses=[...new Set(sintomas.map(x=>HIP[x]).filter(Boolean))];
+ const cuidados=[...new Set(sintomas.map(x=>CUIDADO[x]).filter(Boolean))];
  const alertas=sintomas.filter(x=>["Falta de ar","Desmaio","Convulsão","Sangramento"].includes(x));
+ const alergia=v("alergia");
  const dataFmt=v("data")?v("data").split("-").reverse().join("/"):"";
  const linhas=[
   ["Paciente",v("nome")||"Não informado"],["Idade",v("idade")],["Data / hora",dataFmt+" "+v("hora")],
@@ -127,17 +167,17 @@ document.getElementById("gerar").onclick=()=>{
   ["Relato do paciente",v("queixa")],["Sintomas",sintomas.join(", ")],
   ["Lesão",v("lesao")+(v("lesaoDetalhe")?" — "+v("lesaoDetalhe"):"")],["Gestante",v("gestante")],
   ["Sinais vitais",["PA "+v("pa"),"SpO2 "+v("spo2"),"FC "+v("bpm"),"Glicemia "+v("dextro"),"Temp. "+v("temp")].filter(x=>x.trim().split(" ").length>1).join(" • ")],
-  ["Doenças / remédios",v("doencas")],["Condutas realizadas",condutas.join(", ")],
+  ["Doenças / remédios",v("doencas")],["ALERGIA A MEDICAMENTO",alergia||"Não registrada — perguntar sempre"],["Condutas realizadas",condutas.join(", ")],
   ["Observações",v("obs")],["Destino",v("destino")]
  ].filter(l=>l[1]&&l[1].trim());
  document.getElementById("relatorio").innerHTML=
   "<h2>RELATÓRIO DE ATENDIMENTO</h2><p style='text-align:center;margin-top:-6px'>SOS Emergências Life</p>"+
   linhas.map(l=>"<div class='linha'><b>"+esc(l[0])+":</b> "+esc(l[1])+"</div>").join("")+
   "<div class='linha' style='background:#eaf4ec;border:1px solid #128c4a;border-radius:8px;padding:12px'><b>RESULTADO / IMPRESSÃO DO ATENDIMENTO:</b><br>"+esc(resultado)+
-  (hipoteses.length?"<br><br><b>O que pode ser (hipóteses para o médico investigar, não é diagnóstico fechado):</b><br>• "+hipoteses.map(esc).join("<br>• "):"")+
+  (hipoteses.length?"<br><br><b>O QUE PODE SER — hipóteses detalhadas para o médico investigar (não é diagnóstico fechado):</b><br>• "+hipoteses.map(esc).join("<br>• "):"")+
   (alertas.length?"<br><br><b style='color:#b00020'>SINAL DE ALERTA:</b> "+esc(alertas.join(", "))+" — manter monitoramento e encaminhar para avaliação médica / ambulância (192) se piorar.":"")+
-  "<br><br><b>Cuidados gerais:</b> manter paciente em repouso e monitorado, reavaliar sinais vitais, não oferecer comida/bebida se houver falta de ar, desmaio ou vômito, e encaminhar conforme o destino registrado."+
-  "<br><br><b>Medicamento:</b> esta folha não indica remédio nem dose. Medicamento para tratar/curar só com prescrição de médico, depois da avaliação. Se o paciente já usa remédio prescrito, registrar o nome no campo de doenças/remédios."+"</div>"+
+  (cuidados.length?"<br><br><b>CUIDADOS GERAIS NO PRIMEIRO ATENDIMENTO:</b><br>• "+cuidados.map(esc).join("<br>• "):"")+
+  "<br><br><b>MEDICAMENTO — informação geral, não é receita:</b> esta folha não receita remédio nem dose para o paciente. Remédio para dor, febre ou outra queixa só deve ser dado com prescrição ou autorização de médico, conferindo antes a alergia registrada"+(alergia?" (<b style='color:#b00020'>alergia relatada: "+esc(alergia)+"</b> — nunca administrar medicamento que contenha essa substância, nem composto que a contenha; a troca por outro remédio é decisão do médico/farmacêutico)":" (nenhuma alergia registrada — perguntar sempre antes de qualquer medicamento)")+". Exemplo geral: quem tem alergia a um analgésico não deve recebê-lo em nenhuma apresentação, e a alternativa segura depende da causa da dor, idade, gravidez, pressão, rins, fígado e outros remédios em uso — por isso a escolha é médica."+"</div>"+
   (fotoURL?"<div class='linha'><b>Foto do atendimento:</b><br><img src='"+fotoURL+"'></div>":"")+
   "<p class='aviso'>Impressão inicial do primeiro atendimento, baseada no relato e nos sinais registrados. Não substitui avaliação médica.</p>"+
   "<div class='linha' style='margin-top:26px'>Assinatura do socorrista: ___________________________________</div>";
