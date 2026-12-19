@@ -45,6 +45,7 @@ button.big{width:100%;padding:16px;border:0;border-radius:12px;font-size:18px;fo
 <div><label>Data</label><input id="data" type="date"></div>
 <div><label>Hora</label><input id="hora" type="time"></div>
 <div><label>Local do atendimento</label><input id="local" placeholder="Ex.: evento, escola, rua"></div>
+<div><label>E-mail (para salvar na planilha)</label><input id="email" type="email" placeholder="seu e-mail"></div>
 <div><label>Equipe / socorrista</label><input id="equipe" placeholder="Nome da equipe"></div>
 </div>
 </section>
@@ -96,6 +97,8 @@ button.big{width:100%;padding:16px;border:0;border-radius:12px;font-size:18px;fo
 
 <div id="relatorio"></div>
 <button class="big" id="imprimir" style="display:none">Salvar em PDF</button>
+<button class="big" id="salvarPlanilha" style="display:none;background:#128c4a;color:#fff">Salvar atendimento na planilha</button>
+<p id="msgPlanilha" style="text-align:center;font-weight:bold"></p>
 </main>
 <script>
 const SINTOMAS=["Dor","Falta de ar","Tontura","Desmaio","Náusea","Vômito","Febre","Tosse","Cefaleia (dor de cabeça)","Fraqueza","Visão turva","Sudorese","Ansiedade","Convulsão","Dor muscular","Picada de inseto","Sangramento"];
@@ -203,7 +206,7 @@ document.getElementById("gerar").onclick=()=>{
   "<p class='aviso'>Impressão inicial do primeiro atendimento, baseada no relato e nos sinais registrados. Não substitui avaliação médica.</p>"+
   "<div class='linha' style='margin-top:26px'>Assinatura do socorrista: ___________________________________</div>";
  const r=document.getElementById("relatorio");r.style.display="block";
- document.getElementById("imprimir").style.display="block";
+ document.getElementById("imprimir").style.display="block";document.getElementById("salvarPlanilha").style.display="block";
  r.scrollIntoView({behavior:"smooth"});
 };
 
@@ -248,6 +251,39 @@ function baixarPDF(){
 }
 document.getElementById("imprimir").onclick=baixarPDF;
 
+
+document.getElementById("salvarPlanilha").onclick=async()=>{
+ const msg=document.getElementById("msgPlanilha");
+ if(!v("email")){msg.textContent="Preencha o e-mail na folha antes de salvar na planilha.";msg.style.color="#b00020";window.scrollTo({top:0,behavior:"smooth"});return;}
+ const fd=new FormData();
+ const add=(id,val)=>{if(val)fd.append("entry."+id,val);};
+ add("emailAddress",v("email"));
+ if(v("data")){const[a,m,d]=v("data").split("-");fd.append("entry.126536000_year",a);fd.append("entry.126536000_month",String(Number(m)));fd.append("entry.126536000_day",String(Number(d)));}
+ add(1287092504,v("nome")); add(323325819,v("idade"));
+ const tipoMap={"Clínico":"Clinico","Trauma":"Other","Acidente de trânsito":"Acidente de Transito","Queda":"Queda","Queimadura":"Queimadura","Outro":"Other"};
+ add(1736265023,tipoMap[v("tipo")]||"Other");
+ const sintMap={"Cefaleia (dor de cabeça)":"Cefaleia","Dor":"Other","Sangramento":"Other"};
+ const sintomasSel=marcados("sintomas");
+ if(sintomasSel.length)sintomasSel.forEach(x=>fd.append("entry.395368366",sintMap[x]||x));
+ else fd.append("entry.395368366","Triagem");
+ add(1078105744,v("lesao")); add(31185950,v("lesaoDetalhe"));
+ add(402247785,v("gestante")==="Sim"?"Sim":"Não");
+ add(799340525,v("doencas")?"Sim":"Não");
+ const condMap={"Aferiu pressão":"Aferiu Pressão","Batimentos":"Batimentos","Glicemia":"Glicemia","Temperatura":"Temperatura","Curativo":"Curativo","Apoio psicológico":"Apoio psicologico","Triagem":"Triagem","Encaminhado para ambulância":"Encaminhado para ambulancia","Oximetria":"Oximetria","Imobilização":"Other"};
+ const condSel=marcados("condutas");
+ if(condSel.length)condSel.forEach(x=>fd.append("entry.1794375167",condMap[x]||"Other"));
+ else fd.append("entry.1794375167","Triagem");
+ add(760797281,v("pa")); add(446178504,v("spo2")); add(765939017,v("bpm")); add(1802141264,v("dextro")); add(1034421901,v("temp"));
+ add(2097925084,(v("doencas")+" | Alergia: "+(v("alergia")||"não registrada")+" | Relato: "+v("queixa")+" | Obs: "+v("obs")+" | Local: "+v("local")+" | Destino: "+v("destino")).trim());
+ add(85124261,v("equipe")||"SOS Emergências Life");
+ fd.append("entry.1927943940","Other");
+ msg.textContent="Salvando na planilha...";msg.style.color="#12263a";
+ try{
+  await fetch("https://docs.google.com/forms/d/e/1FAIpQLScpdZJ2TvsRB7f95NnZ6pdeRceXivs9LlhQzmpg0Duz-X00Zw/formResponse",{method:"POST",mode:"no-cors",body:fd});
+  msg.textContent="Atendimento enviado para a sua planilha. Confira na planilha do formulário se caiu certinho.";
+  msg.style.color="#128c4a";
+ }catch(e){msg.textContent="Não consegui enviar. Confira a internet e tente de novo.";msg.style.color="#b00020";}
+};
 document.getElementById("limpar").onclick=()=>location.reload();
 </script>
 </body>
